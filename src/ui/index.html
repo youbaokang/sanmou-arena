@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';worker-src blob:;script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none'">
+<title>三谋演武场 · 配将与模拟战报</title><style>@@CSS@@</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="land" preserveAspectRatio="none" viewBox="0 0 600 100">
+<circle cx="430" cy="56" r="39" fill="#f4d59a" opacity=".27"/>
+<path d="M0 85L62 62 105 79 194 49 235 65 290 30 331 55 354 44 382 62 410 48 437 64 495 31 556 52 600 23V100H0Z" fill="#fff9db" opacity=".11"/>
+<path d="M0 90L75 73 100 77 172 55 210 66 242 47 264 64 312 51 351 67 380 54 415 72 434 69 464 49 533 71 570 56 600 61V100H0Z" fill="#132928" opacity=".29"/>
+<path d="M0 98L100 84 148 93 205 77 300 83 353 75 402 82 492 60 504 66 540 63 600 44V100H0Z" fill="#111e23" opacity=".34"/>
+<g fill="#102120" opacity=".49"><path d="M326 80V52L351 58 327 65V80M384 86V41L420 48 385 58V86M463 73V37L486 43 465 49V74M494 68V30L526 38 495 45V70M552 66V16L591 22 553 34V71"/>
+<path d="M291 99V82l8-4 4-10 5 11 10 2 2 6 5-7 5 1 4-13 3 9 15 8 6-6 5 3 8-12 6 7 29 8 11-10 14 2 6-15 5 13 10-2 7-14 7 12 7 4 6-12 6 6 15 1 6-11 4 6 16 4 10-17 6 13 9-4 8-12 9 7 16-4 6-15 3 6 11 3 6-13 12 8 6 58Z"/></g>
+<g fill="none" stroke="#ffebbc" stroke-width=".8" opacity=".45"><path d="M295 37q7-3 11 2 3-8 10-7M334 32q5-2 9 2 4-5 9-5M353 43q4-1 7 2 2-4 6-4M448 31q6-2 9 2 4-6 10-5"/></g>
+</symbol></defs></svg>
+<header><div class="wrap mast"><div class="brand"><span class="seal">演</span>三谋演武场</div>
+<nav><button data-act="home" class="on">配将布阵</button><button data-act="auto">自动配将</button><button data-act="report">模拟战报</button><button data-act="help">推演规则</button></nav>
+<button class="library" data-act="library">阵容库</button></div></header>
+<main class="wrap" id="page"></main>
+<dialog id="dlg"><div class="dtop"><h2 id="dtitle"></h2><button class="close" data-act="close" aria-label="关闭">×</button></div><div id="dcontent"></div></dialog>
+<input type="file" id="poolfile" accept="application/json,.json" hidden><input type="file" id="upload" accept="application/json,.json" hidden><div id="toast" role="status"></div>
+<footer class="wrap">三国：谋定天下　/　离线配将研究　·　模拟结果未经真实战报校准</footer>
+<script id="sim-source">
+'use strict';
+@@JS@@
+</script></body></html>
