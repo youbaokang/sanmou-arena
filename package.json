@@ -1,0 +1,12 @@
+{
+  "name": "sanmou-arena",
+  "version": "0.1.0",
+  "private": true,
+  "description": "三谋演武场 · 本地配将、对战模拟与战报",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test tests/engine.test.cjs tests/search.test.cjs",
+    "test:full": "node tests/full.cjs"
+  }
+}

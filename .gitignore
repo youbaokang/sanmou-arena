@@ -1,0 +1,35 @@
+# 本地生成物
+/dist/
+/test-results/
+/node_modules/
+/coverage/
+*.log
+*.tmp
+__pycache__/
+.venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# 数据库、私人战报与本机采集文件
+*.db
+*.sqlite*
+*.zip
+*.csv
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.bytes
+*.ns
+/local/
+/private/
+/samples-local/
+/outputs/
+/work/
+我的卡池*.json
+三谋对阵*.json
+三谋模拟战报*.html
+三谋演武场.html
