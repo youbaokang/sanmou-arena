@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>三谋 · 单次伤害试算</title>
+<style>
+:root{--ink:#172f2a;--jade:#13574b;--soft:#e6f1eb;--mute:#596e66;--border:#d9dfd7;--paper:#fffefa;--gold:#f1d49c;--accent:#944234}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f3eb;color:var(--ink);font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:0 auto;padding:30px 28px 38px}
+header,.spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px;align-items:flex-end}
+h1,h2,p,h3{margin:0}
+h1{font:700 34px/1.45 "Songti SC","SimSun",serif;letter-spacing:1px}
+h2{font-size:17px}h3{font-size:15px}
+.eyebrow{color:var(--jade);font-weight:bold;letter-spacing:2px;font-size:12px;display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.seal{display:inline-block;border-radius:4px;background:#914736;color:white;line-height:1.6;padding:2px 6px 2px 8px;letter-spacing:2px;font-size:13px}
+.sub,small,.desc{color:var(--mute);font-size:13px}
+.sub{margin-top:4px;font-size:14px}
+a{color:var(--jade);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;border:1px solid #c5d1c9;border-radius:8px;background:#fff;min-height:40px}
+button{cursor:pointer;padding:6px 15px;font-weight:600;white-space:nowrap;color:var(--jade)}
+button:hover{background:#eef7f1}button:disabled{opacity:.5;cursor:default}
+input,select{display:block;width:100%;padding:6px 10px;min-width:0}
+input[type=number]{font-weight:600}input[type=number]:invalid{border-color:#bc5e53}
+input[type=checkbox]{margin:0;width:17px;height:17px;min-height:0;accent-color:var(--jade)}
+:focus-visible{outline:3px solid #cc9743;outline-offset:2px}
+label{display:block;font-size:13px;color:#3e574f;min-width:0}
+label input,label select{font-size:15px;margin-top:4px;color:var(--ink)}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:1.22fr 1fr;gap:18px;align-items:start}
+.card,details{background:var(--paper);border:1px solid var(--border);border-radius:14px;min-width:0}
+.card{padding:22px}
+.side{display:grid;gap:14px;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.choose{margin:13px 0 9px;grid-template-columns:minmax(116px,.7fr) minmax(0,1.6fr)}
+.tip{border-left:3px solid #9cbba6;padding:8px 12px;background:#eff4ed;color:#364f49;font-size:13px;overflow-wrap:anywhere}
+.tip a{display:inline-block;margin-left:7px}
+hr{border:0;border-top:1px solid #e3e7df;margin:17px 0}
+.tabs{display:flex;padding:3px;border-radius:10px;background:#eaf0e9;gap:2px}
+.tabs button{border:0;min-height:33px;padding:3px 16px;font-size:14px;background:transparent;border-radius:7px}
+.tabs button[aria-pressed=true]{background:var(--jade);color:white}
+#attrs{margin:12px 0}
+.check{display:flex;gap:8px;align-items:center;font-weight:bold;cursor:pointer;font-size:14px}
+.rowcheck{margin:14px 0}
+#soldiers{margin:4px 0 0;accent-color:var(--jade);padding:0;min-height:20px;cursor:pointer}
+.pts{display:flex;justify-content:space-between;font-size:12px;gap:6px}
+.pts button{padding:1px 0;border:none;background:none;min-height:20px;font-weight:500}
+.pts button:hover{text-decoration:underline}
+.output{background:#123f37;color:#fff;border:0;position:relative;overflow:hidden}
+.output small,.output .desc{color:#d2e0d6}
+#answer{font-size:46px;font-weight:700;line-height:1.3;letter-spacing:-1px;color:var(--gold);overflow-wrap:anywhere}
+#formtext{font-size:14px;margin-top:5px}
+.equation{font-size:14px;color:#e3ede5;margin:3px 0 10px;overflow-wrap:anywhere}
+.chart{border-top:1px solid #ffffff38;padding-top:12px;margin-top:13px}
+.chartrows{display:grid;gap:6px;margin-top:7px}
+.bar{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(65px,auto);align-items:center;gap:10px;font-size:13px}
+.bar strong{text-align:right;font-weight:500}
+.track{background:#ffffff14;border-radius:5px}
+.fill{height:7px;border-radius:5px;background:#94baad}
+.active{color:var(--gold)}.active .fill{background:var(--gold)}
+#fact{color:var(--gold);font-size:13px}
+#compare{font-size:14px;min-height:42px;margin:9px 0 7px}
+.smallbtn{font-size:13px;min-height:35px;padding:6px 11px}
+details{margin-top:13px;padding:0 21px}
+summary{cursor:pointer;padding:14px 0;font-size:15px;font-weight:700}
+details p,ol,details li{margin:0 0 10px;font-size:14px}
+.inside{padding-bottom:10px;overflow-wrap:anywhere}
+ol{padding-left:21px}
+table{font-size:13px;border-collapse:collapse;width:100%;margin:14px 0}
+th,td{text-align:left;padding:5px 9px;border-bottom:1px solid #dee4de}
+th:last-child,td:last-child{text-align:right;white-space:nowrap}
+footer{font-size:12px;color:var(--mute);margin-top:16px;text-align:center}
+@media(max-width:850px){.layout{grid-template-columns:1fr}main{max-width:655px;padding:20px 16px}.side{gap:14px}h1{font-size:28px}.card{padding:18px}header{align-items:flex-start}.sub{font-size:13px}}
+@media(max-width:510px){main{padding:16px 11px}.card,details{padding-left:14px;padding-right:14px}.choose{grid-template-columns:1fr;gap:6px}.g3{grid-template-columns:1fr 1fr}.grid{gap:9px}header{position:relative}header button{position:absolute;top:0;right:0;font-size:12px;padding:3px 9px;min-height:28px}h1{font-size:26px;margin-top:10px}h2{font-size:16px}.spread{flex-wrap:wrap;gap:6px}.eyebrow{font-size:11px}label input,label select{font-size:16px}.tabs button{padding:3px 13px}.check{font-size:13px}#answer{font-size:40px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="eyebrow"><span class="seal">三谋</span>配将研究 · 战报核对</div>
+<h1>单次伤害试算</h1>
+<p class="sub">基于 S1、S2 玩家估算式。每次只算一个目标的一击，当前版本尚未用实战校准。</p>
+</div>
+<button id="reset" type="button">恢复示例</button>
+</header>
+<div class="layout">
+<section class="card">
+<div class="spread"><h2>选择伤害来源</h2><small>配将库 · 128 个战法 / 156 条系数</small></div>
+<div class="grid choose">
+<label>搜索战法<input id="query" type="search" placeholder="如 五雷轰顶" autocomplete="off" maxlength="36"></label>
+<label>战法与伤害段<select id="pick"></select></label>
+</div>
+<div id="hint" class="tip"></div>
+<hr>
+<div class="spread"><h2>出手时的属性</h2><div class="tabs" role="group" aria-label="伤害类型"><button id="phy" aria-pressed="true">兵刃</button><button id="mag" aria-pressed="false">谋略</button></div></div>
+<div class="grid g3" id="attrs">
+<label><span id="attrName">攻方武力</span><input id="attack" type="number" min="0" step="any" required value="300"></label>
+<label>守方统率<input id="def" type="number" min="0" step="any" required value="250"></label>
+<label id="defIntLabel" hidden>守方智力<input id="intel" type="number" min="0" step="any" value="200"></label>
+<label>本段伤害系数 %<input id="rate" type="number" min="0" step="any" required value="100"></label>
+</div>
+<div class="grid g3">
+<label>攻方净增伤 %<input id="up" type="number" min="-100" step="any" required value="0"></label>
+<label>守方净减伤 %<input id="down" type="number" max="100" step="any" required value="0"></label>
+<label>一项额外增伤 %<input id="extra" type="number" min="-100" step="any" required value="0"></label>
+</div>
+<div class="desc" style="margin-top:7px">守方减伤 20% 填 20，易伤 20% 填 −20。填入已合并的效果，避免重复计入。</div>
+<div class="spread rowcheck"><label class="check"><input type="checkbox" id="hit"><span id="hitText">本次触发会心</span></label><small>按初始 1.5 倍估算</small></div>
+<hr>
+<div class="spread"><h3><label for="soldiers" style="font-size:15px">攻方当前兵力</label></h3><b id="troopLabel">10,000 / 10,000</b></div>
+<input type="range" id="soldiers" min="4000" max="10000" step="1" value="10000">
+<div class="pts"><button data-n="4000">4,000</button><button data-n="6000">6,000</button><button data-n="8000">8,000</button><button data-n="10000">10,000</button></div>
+<p class="desc" style="margin-top:6px">只适用于满兵 10,000 的示例区间。兵力系数按 0.5 + 当前兵力 ÷ 20,000 线性插值。</p>
+</section>
+<div class="side">
+<section class="card output">
+<div class="spread"><h2>预计单击伤害</h2><span id="fact"></span></div>
+<div id="answer" aria-live="polite">—</div>
+<p id="formtext"></p><div class="equation" id="calc"></div>
+<p class="desc">依次乘战法、增伤、承伤、额外增伤、会心或奇谋、兵力系数。</p>
+<div id="graph" class="chart">
+<div class="spread"><h3>兵力对伤害的影响</h3><small>其他属性不变</small></div>
+<div id="bars" class="chartrows"></div>
+</div>
+</section>
+<section class="card">
+<div class="spread"><h2>和实际战报对照</h2><small>可选填</small></div>
+<label style="margin-top:10px">战报中同一目标、同一击的伤害<input id="actual" type="number" step="any" min="0" placeholder="输入实测值，查看偏差"></label>
+<p id="compare" aria-live="polite"></p>
+<div class="spread"><button id="save" class="smallbtn" disabled>记录这一次</button><button id="csv" class="smallbtn" disabled>导出 CSV（0）</button></div>
+<p class="desc" style="margin-top:9px">记录仅存在当前页面，刷新或关闭前请导出。导出的表格包含输入、试算、实测和偏差。</p>
+</section>
+</div>
+</div>
+<details open>
+<summary>怎么算这一次伤害？</summary>
+<div class="inside">
+<p><b>兵刃基础值</b> ≈ 360 ＋ 攻方武力 − 守方统率。普攻按 100% 兵刃估算。<br>
+<b>谋略基础值</b> ≈ 360 ＋ 攻方智力 − (守方统率 ＋ 守方智力) ÷ 2。</p>
+<p><b>单击伤害</b> ≈ 基础值 × 战法倍率 × (1 ＋ 攻方净增伤) × (1 − 守方净减伤) × (1 ＋ 一项额外增伤) × 触发倍率 × 兵力系数。</p>
+<p>试算假设攻击已命中。战法倍率取自原配将库的满级速记，限明确标为兵刃或谋略系数且没有待核标记的记录。不会乘发动概率、目标数或攻击次数。选中战法只带入伤害类型和本段系数，降统、叠层、先攻加成等条件要按当时状态另填。</p>
+<p>核对时建议先挑没有增减伤、会心、奇谋或特殊效果的普攻。单条战报与模型一致也不能证明公式正确。属性权重、伤害保底、随机波动、取整和多个效果的叠加规则仍需验证。伤害结果最多显示两位小数。</p>
+</div></details>
+<details>
+<summary>资料来源与版本</summary>
+<div class="inside"><p>试算采用第 1 项的玩家估算式。第 2 项交叉核对触发后加成。</p>
+<ol><li><a target="_blank" rel="noreferrer" href="https://www.bilibili.com/opus/1164737380549132305">S1、S2 玩家整理 · 第 9 节，常数、属性权重和兵力示例 ↗</a></li>
+<li><a target="_blank" rel="noreferrer" href="https://www.taptap.cn/moment/557675623602979789">官方账号发布的玩家投稿 · 会心与奇谋的基础加成 ↗</a></li></ol>
+<p>战法来自本机整理的 sanmou.sqlite，以<a href="https://www.sgmdtx.com/zhanfa/" target="_blank" rel="noreferrer">三谋助手图鉴</a>及库中记录的调整公告为基础。图鉴的登场赛季可能晚于公式来源，跨赛季试算的误差未知。</p>
+</div></details>
+<footer>三国：谋定天下 · 配将研究工具　｜　可断网试算，点击资料链接才会访问外部网站</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const rows=[{"skill":"一计决胜","metric":"谋略系数","value":220.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。随机两敌谋略220%及虚弱2回合。已有虚弱者再受谋略50%。","rate_max":35.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%80%E8%AE%A1%E5%86%B3%E8%83%9C/","patch_url":null},{"skill":"一计决胜","metric":"已虚弱追加谋略系数","value":50.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。随机两敌谋略220%及虚弱2回合。已有虚弱者再受谋略50%。","rate_max":35.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%80%E8%AE%A1%E5%86%B3%E8%83%9C/","patch_url":null},{"skill":"万人之敌","metric":"全体兵刃系数","value":140.0,"kind":"自带","type":"主动","season":1,"summary":"全体敌人受140%兵刃。已畏惧者有30%概率再受震慑1回合，其余目标进入畏惧2回合。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%87%E4%BA%BA%E4%B9%8B%E6%95%8C/","patch_url":null},{"skill":"万夫莫当","metric":"武力更高追加兵刃系数","value":30.0,"kind":"可学","type":"被动","season":1,"summary":"普攻后60%概率向目标的两名队友传递本次普攻伤害的100%。自身武力高于目标时，额外打30%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%87%E5%A4%AB%E8%8E%AB%E5%BD%93/","patch_url":null},{"skill":"上兵伐谋","metric":"回合初单体谋略系数","value":120.0,"kind":"可学","type":"指挥","season":1,"summary":"回合初随机单敌谋略120%，该战法伤害每回合递增10%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%8A%E5%85%B5%E4%BC%90%E8%B0%8B/","patch_url":null},{"skill":"上智为间","metric":"单体谋略系数","value":300.0,"kind":"可学","type":"主动","season":1,"summary":"随机单敌混乱1回合并受谋略300%，已有混乱则追加谋略150%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%8A%E6%99%BA%E4%B8%BA%E9%97%B4/","patch_url":null},{"skill":"上智为间","metric":"已混乱追加谋略系数","value":150.0,"kind":"可学","type":"主动","season":1,"summary":"随机单敌混乱1回合并受谋略300%，已有混乱则追加谋略150%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%8A%E6%99%BA%E4%B8%BA%E9%97%B4/","patch_url":null},{"skill":"临机制胜","metric":"谋略系数","value":60.0,"kind":"自带","type":"指挥","season":1,"summary":"敌我任一武将被施加异常时，70%概率对随机2敌造成60%谋略伤害。每轮触发上限4次，累计4次后群疗40%（受智力影响）。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%B4%E6%9C%BA%E5%88%B6%E8%83%9C/","patch_url":null},{"skill":"临阵突袭","metric":"兵刃系数","value":250.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后先降原目标统率30点，持续2回合，再打兵刃250%。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B8%B4%E9%98%B5%E7%AA%81%E8%A2%AD/","patch_url":null},{"skill":"乘虚而入","metric":"单体兵刃系数","value":280.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后随机单敌兵刃280%。目标虚弱则本击增伤30%，否则65%概率施加虚弱1回合。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B9%98%E8%99%9A%E8%80%8C%E5%85%A5/","patch_url":null},{"skill":"乱敌方阵","metric":"原目标兵刃系数","value":220.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后原目标受兵刃220%，并混乱1回合。","rate_max":35.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B9%B1%E6%95%8C%E6%96%B9%E9%98%B5/","patch_url":null},{"skill":"五雷轰顶","metric":"单次谋略系数","value":160.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。随机单敌谋略160%×5，命中洪水目标的那一击增伤40%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E4%BA%94%E9%9B%B7%E8%BD%B0%E9%A1%B6/","patch_url":null},{"skill":"交锋震威","metric":"最低兵力目标兵刃系数","value":280.0,"kind":"自带","type":"追击","season":1,"summary":"普攻后自身获必中2回合，随后追击兵力最少的敌人，造成280%兵刃伤害。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E4%BA%A4%E9%94%8B%E9%9C%87%E5%A8%81/","patch_url":null},{"skill":"伏兵四起","metric":"单次兵刃系数","value":110.0,"kind":"可学","type":"主动","season":1,"summary":"连续发动4次兵刃攻击，每次针对随机一敌，伤害系数110%。战法发动期间附带25%会心率。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E4%BC%8F%E5%85%B5%E5%9B%9B%E8%B5%B7/","patch_url":null},{"skill":"克敌如风","metric":"后排优先单体兵刃系数","value":240.0,"kind":"可学","type":"主动","season":1,"summary":"随机单敌优先后排，兵刃240%及风暴2回合。已有风暴则先攻再降25点持续2回合。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%85%8B%E6%95%8C%E5%A6%82%E9%A3%8E/","patch_url":null},{"skill":"八虎雄首","metric":"单体兵刃系数","value":360.0,"kind":"自带","type":"主动","season":1,"summary":"准备1回合后对随机1敌打出360%兵刃与谋略伤害。若敌人处于洪水状态，本击伤害+30%。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E5%85%AB%E8%99%8E%E9%9B%84%E9%A6%96/","patch_url":null},{"skill":"八虎雄首","metric":"单体谋略系数","value":360.0,"kind":"自带","type":"主动","season":1,"summary":"准备1回合后对随机1敌打出360%兵刃与谋略伤害。若敌人处于洪水状态，本击伤害+30%。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E5%85%AB%E8%99%8E%E9%9B%84%E9%A6%96/","patch_url":null},{"skill":"兵贵神速","metric":"兵刃系数","value":180.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后自身先攻+30点持续2回合，再对随机两敌造成兵刃180%，受先攻影响。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E5%85%B5%E8%B4%B5%E7%A5%9E%E9%80%9F/","patch_url":null},{"skill":"决水破敌","metric":"谋略系数","value":100.0,"kind":"可学","type":"主动","season":1,"summary":"随机两敌谋略100%。洪水目标追加谋略60%，其余目标施加洪水2回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E5%86%B3%E6%B0%B4%E7%A0%B4%E6%95%8C/","patch_url":null},{"skill":"决水破敌","metric":"已洪水追加谋略系数","value":60.0,"kind":"可学","type":"主动","season":1,"summary":"随机两敌谋略100%。洪水目标追加谋略60%，其余目标施加洪水2回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E5%86%B3%E6%B0%B4%E7%A0%B4%E6%95%8C/","patch_url":null},{"skill":"出其不意","metric":"单体谋略系数","value":350.0,"kind":"可学","type":"主动","season":1,"summary":"随机单敌谋略350%，目标身上有负面状态时本击增伤25%。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E5%87%BA%E5%85%B6%E4%B8%8D%E6%84%8F/","patch_url":null},{"skill":"刚烈","metric":"兵刃系数","value":80.0,"kind":"自带","type":"被动","season":1,"summary":"受伤后有40%概率令伤害来源承受80%兵刃（另计统率），并使其输出降低30%，维持2回合。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%88%9A%E7%83%88/","patch_url":null},{"skill":"制霸江东","metric":"兵刃系数","value":200.0,"kind":"自带","type":"主动","season":1,"summary":"随机2敌受200%兵刃，自身在后排时系数+50%。自疗100%（额外受武力影响），自身在前排时治疗系数+30%（受智力影响）。","rate_max":65.0,"source_url":"https://www.sgmdtx.com/zf/%E5%88%B6%E9%9C%B8%E6%B1%9F%E4%B8%9C/","patch_url":null},{"skill":"势如破竹","metric":"全体兵刃系数","value":140.0,"kind":"可学","type":"主动","season":1,"summary":"自身会心率+20%，维持2回合，随后全敌兵刃140%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8A%BF%E5%A6%82%E7%A0%B4%E7%AB%B9/","patch_url":null},{"skill":"勇冠三军","metric":"单体兵刃系数","value":200.0,"kind":"可学","type":"被动","season":1,"summary":"自身倒戈+30%。普攻后兵刃增伤6%，最多6层。累计普攻3次后随机单敌兵刃200%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8B%87%E5%86%A0%E4%B8%89%E5%86%9B/","patch_url":null},{"skill":"勇冠贲育","metric":"单体谋略系数","value":360.0,"kind":"自带","type":"主动","season":1,"summary":"随机打击1敌，造成360%谋略伤害。目标站前排时还会产生逃兵，数量受智力影响。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8B%87%E5%86%A0%E8%B4%B2%E8%82%B2/","patch_url":null},{"skill":"千里突袭","metric":"最低先攻目标兵刃系数","value":280.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后打敌方先攻最低者，兵刃280%并受先攻差影响。若为后排再受兵刃100%。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8D%83%E9%87%8C%E7%AA%81%E8%A2%AD/","patch_url":null},{"skill":"千里突袭","metric":"后排追加兵刃系数","value":100.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后打敌方先攻最低者，兵刃280%并受先攻差影响。若为后排再受兵刃100%。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8D%83%E9%87%8C%E7%AA%81%E8%A2%AD/","patch_url":null},{"skill":"合聚群雄","metric":"对应属性最低目标兵刃系数","value":75.0,"kind":"自带","type":"指挥","season":1,"summary":"每轮行动时，我方武力、智力、先攻各项最高者分别攻击该项最低的敌人，造成75%兵刃与谋略伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%90%88%E8%81%9A%E7%BE%A4%E9%9B%84/","patch_url":null},{"skill":"合聚群雄","metric":"对应属性最低目标谋略系数","value":75.0,"kind":"自带","type":"指挥","season":1,"summary":"每轮行动时，我方武力、智力、先攻各项最高者分别攻击该项最低的敌人，造成75%兵刃与谋略伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%90%88%E8%81%9A%E7%BE%A4%E9%9B%84/","patch_url":null},{"skill":"夜袭","metric":"兵刃系数","value":120.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后随机两敌兵刃120%，自己先攻高于目标时额外兵刃50%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A4%9C%E8%A2%AD/","patch_url":null},{"skill":"夜袭","metric":"先攻更高追加兵刃系数","value":50.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后随机两敌兵刃120%，自己先攻高于目标时额外兵刃50%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A4%9C%E8%A2%AD/","patch_url":null},{"skill":"大破街亭","metric":"兵刃系数","value":220.0,"kind":"自带","type":"主动","season":1,"summary":"自身破甲每次+5%，至多4层，持续至战末。随机2敌各受220%兵刃，65%概率缴械1回合，已缴械者本击伤害+30%。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A4%A7%E7%A0%B4%E8%A1%97%E4%BA%AD/","patch_url":null},{"skill":"奇计迭出","metric":"后排优先单体谋略系数","value":250.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后随机单敌谋略250%，优先打后排。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A5%87%E8%AE%A1%E8%BF%AD%E5%87%BA/","patch_url":null},{"skill":"奇门遁甲","metric":"全体谋略系数","value":250.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。全敌谋略250%，25%概率震慑1回合。目标每多1种异常，系数+25%、震慑率+8%，最多5次。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A5%87%E9%97%A8%E9%81%81%E7%94%B2/","patch_url":null},{"skill":"奋勇当先","metric":"全体兵刃系数","value":80.0,"kind":"自带","type":"追击","season":1,"summary":"普攻后先将自身先攻提高25点，持续2回合，再对全体敌人造成80%兵刃伤害。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A5%8B%E5%8B%87%E5%BD%93%E5%85%88/","patch_url":null},{"skill":"妖武","metric":"兵刃系数","value":220.0,"kind":"自带","type":"主动","season":1,"summary":"自身倒戈、规避率各+25%，持续2回合。再对随机2敌打出220%兵刃并附加妖术2回合。","rate_max":65.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A6%96%E6%AD%A6/","patch_url":null},{"skill":"妖风大作","metric":"谋略系数","value":280.0,"kind":"自带","type":"主动","season":1,"summary":"随机2敌受280%谋略伤害，同时附加妖术、风暴2回合。对原有妖术者，本次伤害+35%。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A6%96%E9%A3%8E%E5%A4%A7%E4%BD%9C/","patch_url":null},{"skill":"威名显赫","metric":"兵刃系数","value":220.0,"kind":"可学","type":"主动","season":1,"summary":"自身倒戈+30%维持2回合，随后随机两敌兵刃220%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A8%81%E5%90%8D%E6%98%BE%E8%B5%AB/","patch_url":null},{"skill":"威震华夏","metric":"全体兵刃系数","value":160.0,"kind":"自带","type":"主动","season":1,"summary":"自身主动发动率+8%，每名畏惧敌人再加3%，持续2回合。随后对全体敌人造成160%兵刃，受控者另产生逃兵，受武力影响。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A8%81%E9%9C%87%E5%8D%8E%E5%A4%8F/","patch_url":"https://www.taptap.cn/moment/805535739432405483"},{"skill":"定军扬威","metric":"负面目标兵刃系数","value":180.0,"kind":"自带","type":"追击","season":1,"summary":"普攻后使原目标先攻、武力各降24点（受武力影响），维持2回合。随后对有负面状态的敌人造成180%兵刃。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E5%AE%9A%E5%86%9B%E6%89%AC%E5%A8%81/","patch_url":null},{"skill":"巧利天灾","metric":"除自身全场谋略系数","value":140.0,"kind":"可学","type":"主动","season":1,"summary":"除自身外全场谋略140%。敌方火攻、洪水、风暴目标分别有35%概率混乱、缴械、技穷1回合。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%B7%A7%E5%88%A9%E5%A4%A9%E7%81%BE/","patch_url":null},{"skill":"弓腰姬","metric":"单体兵刃系数","value":320.0,"kind":"自带","type":"追击","season":1,"summary":"普攻后向随机1敌追加320%兵刃，敌方每有1名异性再加30%伤害系数。选人时有75%概率优先后排。","rate_max":65.0,"source_url":"https://www.sgmdtx.com/zf/%E5%BC%93%E8%85%B0%E5%A7%AC/","patch_url":null},{"skill":"战八方","metric":"全体兵刃系数","value":130.0,"kind":"可学","type":"主动","season":1,"summary":"全敌兵刃130%，附加畏惧2回合。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E6%88%98%E5%85%AB%E6%96%B9/","patch_url":null},{"skill":"折节学问","metric":"单体谋略系数","value":220.0,"kind":"自带","type":"主动","season":1,"summary":"对随机1敌造成220%谋略与兵刃伤害。若其武力较高则缴械，智力较高则技穷，均持续1回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E6%8A%98%E8%8A%82%E5%AD%A6%E9%97%AE/","patch_url":null},{"skill":"折节学问","metric":"单体兵刃系数","value":220.0,"kind":"自带","type":"主动","season":1,"summary":"对随机1敌造成220%谋略与兵刃伤害。若其武力较高则缴械，智力较高则技穷，均持续1回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E6%8A%98%E8%8A%82%E5%AD%A6%E9%97%AE/","patch_url":null},{"skill":"披坚执锐","metric":"追加兵刃系数","value":100.0,"kind":"可学","type":"指挥","season":1,"summary":"开局己方随机1人优先前排，兵刃减伤20%，行动前自疗80%受其智力统率影响。己方武力最高者普攻后50%概率对随机单敌追加兵刃100%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%8A%AB%E5%9D%9A%E6%89%A7%E9%94%90/","patch_url":null},{"skill":"指点乾坤","metric":"最高武力者全体兵刃系数","value":80.0,"kind":"可学","type":"主动","season":1,"summary":"己方武力最高者打全敌兵刃80%，智力最高者再打全敌谋略80%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%8C%87%E7%82%B9%E4%B9%BE%E5%9D%A4/","patch_url":null},{"skill":"指点乾坤","metric":"最高智力者全体谋略系数","value":80.0,"kind":"可学","type":"主动","season":1,"summary":"己方武力最高者打全敌兵刃80%，智力最高者再打全敌谋略80%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%8C%87%E7%82%B9%E4%B9%BE%E5%9D%A4/","patch_url":null},{"skill":"揭竿而起","metric":"兵刃系数","value":150.0,"kind":"可学","type":"主动","season":1,"summary":"随机两敌兵刃150%，附加断粮1回合。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E6%8F%AD%E7%AB%BF%E8%80%8C%E8%B5%B7/","patch_url":null},{"skill":"攻其不备","metric":"原目标兵刃系数","value":280.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后对原目标造成兵刃280%及技穷1回合。已有技穷时有50%概率震慑1回合。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E6%94%BB%E5%85%B6%E4%B8%8D%E5%A4%87/","patch_url":null},{"skill":"文武双全","metric":"最高武力目标谋略系数","value":220.0,"kind":"可学","type":"主动","season":1,"summary":"敌方武力最高者受220%谋伤，智力最高者受220%兵刃伤害，各按对应属性选取目标。","rate_max":65.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%87%E6%AD%A6%E5%8F%8C%E5%85%A8/","patch_url":null},{"skill":"文武双全","metric":"最高智力目标兵刃系数","value":220.0,"kind":"可学","type":"主动","season":1,"summary":"敌方武力最高者受220%谋伤，智力最高者受220%兵刃伤害，各按对应属性选取目标。","rate_max":65.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%87%E6%AD%A6%E5%8F%8C%E5%85%A8/","patch_url":null},{"skill":"文治武功","metric":"兵刃系数","value":100.0,"kind":"可学","type":"指挥","season":1,"summary":"每回合自身行动时60%概率打随机两敌，兵刃和谋略100%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%87%E6%B2%BB%E6%AD%A6%E5%8A%9F/","patch_url":null},{"skill":"文治武功","metric":"谋略系数","value":100.0,"kind":"可学","type":"指挥","season":1,"summary":"每回合自身行动时60%概率打随机两敌，兵刃和谋略100%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%87%E6%B2%BB%E6%AD%A6%E5%8A%9F/","patch_url":null},{"skill":"料事如神","metric":"谋略系数","value":180.0,"kind":"可学","type":"主动","season":1,"summary":"随机两敌受180%谋伤，并有50%概率陷入技穷，效果持续1回合。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%99%E4%BA%8B%E5%A6%82%E7%A5%9E/","patch_url":null},{"skill":"斩将夺旗","metric":"最低统率目标兵刃系数","value":220.0,"kind":"可学","type":"主动","season":1,"summary":"敌方统率最低者受兵刃220%及断粮2回合。已有断粮则补兵刃80%。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%A9%E5%B0%86%E5%A4%BA%E6%97%97/","patch_url":null},{"skill":"斩将夺旗","metric":"已断粮追加兵刃系数","value":80.0,"kind":"可学","type":"主动","season":1,"summary":"敌方统率最低者受兵刃220%及断粮2回合。已有断粮则补兵刃80%。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%A9%E5%B0%86%E5%A4%BA%E6%97%97/","patch_url":null},{"skill":"断敌粮道","metric":"回合末断粮目标谋略系数","value":110.0,"kind":"可学","type":"指挥","season":1,"summary":"每回合初令一敌断粮2回合。回合末对所有仍在断粮状态的敌人打110%谋伤。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%AD%E6%95%8C%E7%B2%AE%E9%81%93/","patch_url":null},{"skill":"权倾朝野","metric":"全体兵刃系数","value":60.0,"kind":"自带","type":"指挥","season":1,"summary":"行动时从敌我全体各夺20统率，再对全体敌人打出60%兵刃与谋略伤害（另计统率）。回合结束归还统率，夺取效果每轮降10%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%9D%83%E5%80%BE%E6%9C%9D%E9%87%8E/","patch_url":null},{"skill":"权倾朝野","metric":"全体谋略系数","value":60.0,"kind":"自带","type":"指挥","season":1,"summary":"行动时从敌我全体各夺20统率，再对全体敌人打出60%兵刃与谋略伤害（另计统率）。回合结束归还统率，夺取效果每轮降10%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%9D%83%E5%80%BE%E6%9C%9D%E9%87%8E/","patch_url":null},{"skill":"束手无策","metric":"单体谋略系数","value":200.0,"kind":"可学","type":"主动","season":1,"summary":"随机单敌谋略200%，附加技穷1回合。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E6%9D%9F%E6%89%8B%E6%97%A0%E7%AD%96/","patch_url":null},{"skill":"横扫千军","metric":"全体兵刃系数","value":120.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后全敌兵刃120%。本战法每次成功发动，自身追击增伤8%，最多5层，保留至战末。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E6%A8%AA%E6%89%AB%E5%8D%83%E5%86%9B/","patch_url":"https://www.taptap.cn/moment/805535739432405483"},{"skill":"武略江洪","metric":"已洪水兵刃系数","value":100.0,"kind":"自带","type":"主动","season":1,"summary":"自身智力、武力各+20点，维持2回合，最多叠2层。对随机2敌施加洪水2回合，已有洪水的目标另受100%兵刃与谋略伤害。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%AD%A6%E7%95%A5%E6%B1%9F%E6%B4%AA/","patch_url":null},{"skill":"武略江洪","metric":"已洪水谋略系数","value":100.0,"kind":"自带","type":"主动","season":1,"summary":"自身智力、武力各+20点，维持2回合，最多叠2层。对随机2敌施加洪水2回合，已有洪水的目标另受100%兵刃与谋略伤害。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%AD%A6%E7%95%A5%E6%B1%9F%E6%B4%AA/","patch_url":null},{"skill":"水淹七军","metric":"全体兵刃系数","value":260.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。全敌洪水2回合、兵刃260%，缴械与技穷分别按65%判定，各维持1回合。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E6%B0%B4%E6%B7%B9%E4%B8%83%E5%86%9B/","patch_url":null},{"skill":"火羽","metric":"全体兵刃系数","value":150.0,"kind":"可学","type":"主动","season":1,"summary":"全敌兵刃150%，附加火攻2回合。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E7%81%AB%E7%BE%BD/","patch_url":null},{"skill":"烈火焚营","metric":"全体谋略系数","value":80.0,"kind":"可学","type":"主动","season":1,"summary":"全敌谋略80%及火攻2回合，再随机单敌谋略80%×3。后3击命中风暴目标时增伤30%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E7%83%88%E7%81%AB%E7%84%9A%E8%90%A5/","patch_url":null},{"skill":"烈火焚营","metric":"追加单体谋略系数","value":80.0,"kind":"可学","type":"主动","season":1,"summary":"全敌谋略80%及火攻2回合，再随机单敌谋略80%×3。后3击命中风暴目标时增伤30%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E7%83%88%E7%81%AB%E7%84%9A%E8%90%A5/","patch_url":null},{"skill":"狂风大作","metric":"奇数回合全体谋略系数","value":100.0,"kind":"可学","type":"指挥","season":1,"summary":"第2、4回合开始全场风暴2回合。回合初60%概率造成谋略伤害，奇数回合全敌100%，偶数回合随机单敌280%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E7%8B%82%E9%A3%8E%E5%A4%A7%E4%BD%9C/","patch_url":null},{"skill":"狂风大作","metric":"偶数回合单体谋略系数","value":280.0,"kind":"可学","type":"指挥","season":1,"summary":"第2、4回合开始全场风暴2回合。回合初60%概率造成谋略伤害，奇数回合全敌100%，偶数回合随机单敌280%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E7%8B%82%E9%A3%8E%E5%A4%A7%E4%BD%9C/","patch_url":null},{"skill":"疾行侧击","metric":"单次兵刃系数","value":150.0,"kind":"可学","type":"主动","season":1,"summary":"连续2次，每次对随机单敌造成兵刃150%并附加畏惧2回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E7%96%BE%E8%A1%8C%E4%BE%A7%E5%87%BB/","patch_url":null},{"skill":"白衣渡江","metric":"谋略系数","value":160.0,"kind":"自带","type":"主动","season":1,"summary":"随机2敌受160%谋略伤害并断粮2回合。命中已有断粮的目标，再补80%谋略伤害。","rate_max":70.0,"source_url":"https://www.sgmdtx.com/zf/%E7%99%BD%E8%A1%A3%E6%B8%A1%E6%B1%9F/","patch_url":null},{"skill":"白衣渡江","metric":"已断粮追加谋略系数","value":80.0,"kind":"自带","type":"主动","season":1,"summary":"随机2敌受160%谋略伤害并断粮2回合。命中已有断粮的目标，再补80%谋略伤害。","rate_max":70.0,"source_url":"https://www.sgmdtx.com/zf/%E7%99%BD%E8%A1%A3%E6%B8%A1%E6%B1%9F/","patch_url":null},{"skill":"破军袭敌","metric":"全体兵刃系数","value":300.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合后全敌兵刃300%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E7%A0%B4%E5%86%9B%E8%A2%AD%E6%95%8C/","patch_url":null},{"skill":"破阵驰围","metric":"单体兵刃系数","value":440.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合后，先令随机一敌承伤+30%持续2回合，再对该目标打440%兵刃伤害。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E7%A0%B4%E9%98%B5%E9%A9%B0%E5%9B%B4/","patch_url":null},{"skill":"筹划良策","metric":"谋略系数","value":160.0,"kind":"可学","type":"主动","season":1,"summary":"自身智力+20点持续2回合，随后随机两敌谋略160%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E7%AD%B9%E5%88%92%E8%89%AF%E7%AD%96/","patch_url":null},{"skill":"纵马横枪","metric":"会心后追加兵刃系数","value":60.0,"kind":"自带","type":"被动","season":1,"summary":"自身会心率+45%。会心后追加60%兵刃，忽略统率且不能会心，目标带负面状态时追伤+20%。每轮最多追伤5次。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E7%BA%B5%E9%A9%AC%E6%A8%AA%E6%9E%AA/","patch_url":null},{"skill":"耀武扬威","metric":"单体兵刃系数","value":250.0,"kind":"自带","type":"主动","season":1,"summary":"自身进入技穷2回合。对随机1敌造成250%兵刃伤害，并额外普攻1次，此次普攻无视缴械。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%80%80%E6%AD%A6%E6%89%AC%E5%A8%81/","patch_url":null},{"skill":"膂力过人","metric":"原目标兵刃系数","value":150.0,"kind":"自带","type":"追击","season":1,"summary":"普攻后对原目标追加150%兵刃。若其武力低于自身，再造成70%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%86%82%E5%8A%9B%E8%BF%87%E4%BA%BA/","patch_url":null},{"skill":"膂力过人","metric":"武力较低目标追加兵刃系数","value":70.0,"kind":"自带","type":"追击","season":1,"summary":"普攻后对原目标追加150%兵刃。若其武力低于自身，再造成70%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%86%82%E5%8A%9B%E8%BF%87%E4%BA%BA/","patch_url":null},{"skill":"草船借箭","metric":"单体谋略系数","value":80.0,"kind":"自带","type":"指挥","season":1,"summary":"自身攻心+24%。每次造成或承受伤害时，50%概率对随机1敌追加80%谋略伤害，每回合最多5次。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%8D%89%E8%88%B9%E5%80%9F%E7%AE%AD/","patch_url":null},{"skill":"计袭粮仓","metric":"原目标谋略系数","value":300.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后原目标受谋略300%、断粮2回合。已有断粮再受谋略100%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E8%AE%A1%E8%A2%AD%E7%B2%AE%E4%BB%93/","patch_url":null},{"skill":"计袭粮仓","metric":"已断粮追加谋略系数","value":100.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后原目标受谋略300%、断粮2回合。已有断粮再受谋略100%。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E8%AE%A1%E8%A2%AD%E7%B2%AE%E4%BB%93/","patch_url":null},{"skill":"谈笑诛心","metric":"单体谋略系数","value":110.0,"kind":"可学","type":"被动","season":1,"summary":"敌方被挂负面时，60%概率对随机单敌造成谋略110%，每回合至多2次。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%B0%88%E7%AC%91%E8%AF%9B%E5%BF%83/","patch_url":null},{"skill":"趁火打劫","metric":"谋略系数","value":220.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。随机两敌谋略和兵刃220%，火攻目标再受混乱2回合。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E8%B6%81%E7%81%AB%E6%89%93%E5%8A%AB/","patch_url":null},{"skill":"趁火打劫","metric":"兵刃系数","value":220.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。随机两敌谋略和兵刃220%，火攻目标再受混乱2回合。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E8%B6%81%E7%81%AB%E6%89%93%E5%8A%AB/","patch_url":null},{"skill":"辕门射戟","metric":"单体兵刃系数","value":200.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后随机单敌兵刃200%。自身在后排时，75%概率主动发动率+10%持续2回合，最多3层。","rate_max":70.0,"source_url":"https://www.sgmdtx.com/zf/%E8%BE%95%E9%97%A8%E5%B0%84%E6%88%9F/","patch_url":null},{"skill":"迎敌","metric":"前排优先单体兵刃系数","value":440.0,"kind":"可学","type":"主动","season":1,"summary":"准备1回合。自身破甲+20%维持2回合，随后单敌兵刃440%，优先前排。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E8%BF%8E%E6%95%8C/","patch_url":null},{"skill":"铁骑横冲","metric":"初始兵刃系数","value":400.0,"kind":"可学","type":"追击","season":1,"summary":"普攻后自身会心率+20%持续2回合，再打原目标400%兵刃伤害。伤害系数每回合−25%，未发动也会递减。","rate_max":40.0,"source_url":"https://www.sgmdtx.com/zf/%E9%93%81%E9%AA%91%E6%A8%AA%E5%86%B2/","patch_url":null},{"skill":"长驱直入","metric":"单体兵刃系数","value":350.0,"kind":"自带","type":"主动","season":1,"summary":"随机1敌受350%兵刃并技穷1回合。命中已技穷或敌方兵力最低者时，伤害额外+30%。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E9%95%BF%E9%A9%B1%E7%9B%B4%E5%85%A5/","patch_url":null},{"skill":"闭月","metric":"反击本轮伤害来源兵刃系数","value":45.0,"kind":"自带","type":"被动","season":1,"summary":"受异性伤害降低25%（受自身最高属性影响）。回合末让武力最高的友军兵刃伤害+15%，并打击本轮伤过貂蝉的目标，造成45%无视统率且不能会心的兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E9%97%AD%E6%9C%88/","patch_url":null},{"skill":"陷阵蹈难","metric":"全体兵刃系数","value":340.0,"kind":"自带","type":"被动","season":1,"summary":"第3、5回合使敌方全体统率和智力各降30点（受武力影响），持续2回合，随后造成340%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E9%99%B7%E9%98%B5%E8%B9%88%E9%9A%BE/","patch_url":null},{"skill":"风卷残云","metric":"兵刃系数","value":180.0,"kind":"可学","type":"主动","season":1,"summary":"随机两敌兵刃180%，风暴目标本击增伤25%。自身处于风暴时规避+10%，维持2回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E9%A3%8E%E5%8D%B7%E6%AE%8B%E4%BA%91/","patch_url":null},{"skill":"驰军截刃","metric":"单体兵刃系数","value":80.0,"kind":"自带","type":"被动","season":1,"summary":"自身武力、统率各+10%。成功发动主动或追击战法后，有60%概率对随机1敌追加80%兵刃。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E9%A9%B0%E5%86%9B%E6%88%AA%E5%88%83/","patch_url":null},{"skill":"黄天当立","metric":"全体谋略系数","value":300.0,"kind":"自带","type":"主动","season":1,"summary":"准备1回合后对全体敌人打出300%谋略伤害，每种负面状态使相应目标所受伤害系数+30%，最多3次。自身获黄天4回合，发动准备战法时50%概率少准备1回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E9%BB%84%E5%A4%A9%E5%BD%93%E7%AB%8B/","patch_url":null},{"skill":"龙吟四海","metric":"已畏惧追加兵刃系数","value":100.0,"kind":"自带","type":"被动","season":1,"summary":"造成兵刃伤害后75%概率触发龙吟，令目标畏惧2回合。已畏惧则改为追加100%兵刃，每轮最多触发4次。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E9%BE%99%E5%90%9F%E5%9B%9B%E6%B5%B7/","patch_url":null},{"skill":"乘间投隙","metric":"单体谋略系数","value":120.0,"kind":"可学","type":"追击","season":2,"summary":"普攻后随机一敌混乱1回合并受120%谋伤。若已混乱，再对该敌人的随机一名队友打100%谋伤。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B9%98%E9%97%B4%E6%8A%95%E9%9A%99/","patch_url":null},{"skill":"乘间投隙","metric":"已混乱时追加谋略系数","value":100.0,"kind":"可学","type":"追击","season":2,"summary":"普攻后随机一敌混乱1回合并受120%谋伤。若已混乱，再对该敌人的随机一名队友打100%谋伤。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B9%98%E9%97%B4%E6%8A%95%E9%9A%99/","patch_url":null},{"skill":"奇正相生","metric":"谋略系数","value":150.0,"kind":"可学","type":"指挥","season":2,"summary":"第2回合起，每回合初有65%概率随机治疗两名己将，治疗率150%（智力加成）。回合末有65%概率随机打两敌，谋伤150%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A5%87%E6%AD%A3%E7%9B%B8%E7%94%9F/","patch_url":null},{"skill":"摧坚克难","metric":"兵刃系数","value":110.0,"kind":"可学","type":"被动","season":2,"summary":"自身会心率+20%，每回合自己的行动结束后，随机两敌各受110%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%91%A7%E5%9D%9A%E5%85%8B%E9%9A%BE/","patch_url":null},{"skill":"智令从计","metric":"追击后谋略系数","value":140.0,"kind":"自带","type":"指挥","season":2,"summary":"每回合初我方武力最高者获得从计1回合，受谋略伤害−15%（看智力）。其发动追击战法后，再对随机单体打140%谋伤，受目标武力影响。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%99%BA%E4%BB%A4%E4%BB%8E%E8%AE%A1/","patch_url":null},{"skill":"火烧连营","metric":"火攻目标谋略系数","value":220.0,"kind":"自带","type":"主动","season":2,"summary":"给随机单体施加火攻2回合。对已有火攻的敌人打220%谋伤并叠1层焚烧，持续2回合，另有40%概率（看智力）再叠1层焚烧。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E7%81%AB%E7%83%A7%E8%BF%9E%E8%90%A5/","patch_url":null},{"skill":"睹事知机","metric":"谋略系数","value":120.0,"kind":"自带","type":"主动","season":2,"summary":"给全敌各加1层睹事，可叠加。目标受到非普攻伤害时消耗1层，治疗攻击者（治疗率80%，看智力），并受法正120%谋伤。该次伤害不会再次触发睹事。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E7%9D%B9%E4%BA%8B%E7%9F%A5%E6%9C%BA/","patch_url":"https://www.taptap.cn/moment/879429936325068413"},{"skill":"穷追不舍","metric":"兵刃系数","value":120.0,"kind":"可学","type":"被动","season":2,"summary":"每回合行动时，逐个检查带异常状态的敌人，每人独立有60%概率受到120%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E7%A9%B7%E8%BF%BD%E4%B8%8D%E8%88%8D/","patch_url":null},{"skill":"红妆缭乱","metric":"兵刃系数","value":220.0,"kind":"自带","type":"追击","season":2,"summary":"普攻后令同一目标畏惧2回合，再打220%兵刃伤害，并有80%概率对其追加一次220%兵刃伤害。","rate_max":70.0,"source_url":"https://www.sgmdtx.com/zf/%E7%BA%A2%E5%A6%86%E7%BC%AD%E4%B9%B1/","patch_url":null},{"skill":"红妆缭乱","metric":"追加兵刃系数","value":220.0,"kind":"自带","type":"追击","season":2,"summary":"普攻后令同一目标畏惧2回合，再打220%兵刃伤害，并有80%概率对其追加一次220%兵刃伤害。","rate_max":70.0,"source_url":"https://www.sgmdtx.com/zf/%E7%BA%A2%E5%A6%86%E7%BC%AD%E4%B9%B1/","patch_url":null},{"skill":"诡道玄机","metric":"已混乱敌军谋略系数","value":300.0,"kind":"自带","type":"指挥","season":2,"summary":"每回合初90%概率使随机1敌和1名队友混乱2回合。敌人已混乱则再受300%谋伤，队友已混乱则治疗该队友与贾诩，治疗率110%。我方对自己和友军的伤害降低60%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%AF%A1%E9%81%93%E7%8E%84%E6%9C%BA/","patch_url":null},{"skill":"威震塞外","metric":"兵刃系数","value":140.0,"kind":"自带","type":"追击","season":3,"summary":"普攻后自身规避率+24%（看先攻），持续2回合。随后对随机2敌打兵刃和谋略伤害各140%，额外受双方先攻差影响。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A8%81%E9%9C%87%E5%A1%9E%E5%A4%96/","patch_url":null},{"skill":"威震塞外","metric":"谋略系数","value":140.0,"kind":"自带","type":"追击","season":3,"summary":"普攻后自身规避率+24%（看先攻），持续2回合。随后对随机2敌打兵刃和谋略伤害各140%，额外受双方先攻差影响。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A8%81%E9%9C%87%E5%A1%9E%E5%A4%96/","patch_url":null},{"skill":"明其虚实","metric":"谋略系数","value":140.0,"kind":"可学","type":"主动","season":3,"summary":"随机挑两敌，夺取各自智力和统率各20点（智力加成）持续2回合，再打140%谋伤。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E6%98%8E%E5%85%B6%E8%99%9A%E5%AE%9E/","patch_url":null},{"skill":"烈火张天","metric":"全体谋略系数","value":90.0,"kind":"可学","type":"主动","season":3,"summary":"对全敌挂火攻2回合，并打出90%谋略和兵刃伤害。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E7%83%88%E7%81%AB%E5%BC%A0%E5%A4%A9/","patch_url":null},{"skill":"烈火张天","metric":"全体兵刃系数","value":90.0,"kind":"可学","type":"主动","season":3,"summary":"对全敌挂火攻2回合，并打出90%谋略和兵刃伤害。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E7%83%88%E7%81%AB%E5%BC%A0%E5%A4%A9/","patch_url":null},{"skill":"天下骁锐","metric":"兵刃系数","value":140.0,"kind":"自带","type":"指挥","season":4,"summary":"我方骑兵和枪兵普攻后自身增伤5%（看最高属性），最多叠6次。第3回合起，骑兵和枪兵行动时另打随机单体140%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A4%A9%E4%B8%8B%E9%AA%81%E9%94%90/","patch_url":null},{"skill":"文韬武略","metric":"最低智力目标谋略系数","value":160.0,"kind":"可学","type":"追击","season":4,"summary":"普攻后按敌方弱项追击，智力最低者受160%谋伤，统率最低者受160%兵刃伤害。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%87%E9%9F%AC%E6%AD%A6%E7%95%A5/","patch_url":null},{"skill":"文韬武略","metric":"最低统率目标兵刃系数","value":160.0,"kind":"可学","type":"追击","season":4,"summary":"普攻后按敌方弱项追击，智力最低者受160%谋伤，统率最低者受160%兵刃伤害。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%87%E9%9F%AC%E6%AD%A6%E7%95%A5/","patch_url":null},{"skill":"经天纬地","metric":"全体谋略系数","value":260.0,"kind":"可学","type":"主动","season":4,"summary":"准备1回合后全敌受260%谋伤，并有80%概率中一种随机控制，持续2回合。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E7%BB%8F%E5%A4%A9%E7%BA%AC%E5%9C%B0/","patch_url":null},{"skill":"虎啸生威","metric":"兵刃系数","value":260.0,"kind":"自带","type":"被动","season":4,"summary":"每回合首次发动主动战法后，40%概率（看武力）对随机2名敌军造成260%兵刃伤害，并使其虚弱1回合。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%99%8E%E5%95%B8%E7%94%9F%E5%A8%81/","patch_url":null},{"skill":"风急雨晦","metric":"全体谋略系数","value":120.0,"kind":"自带","type":"主动","season":4,"summary":"全敌受120%谋伤并陷入洪水2回合。自身与随机1名队友（同排优先）各自随机获1至2项效果，包括治疗率200%的恢复、免疫技穷1回合、主动发动率+10%持续1回合。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E9%A3%8E%E6%80%A5%E9%9B%A8%E6%99%A6/","patch_url":null},{"skill":"九伐中原","metric":"兵刃系数","value":40.0,"kind":"自带","type":"指挥","season":5,"summary":"回合末讨伐1至3次，每次对随机2敌打兵刃和谋略伤害各40%。我方每次伤敌，本回合讨伐系数+5%，上限9次。累计讨伐3次后按武智使敌方兵力最低者逃兵。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B9%9D%E4%BC%90%E4%B8%AD%E5%8E%9F/","patch_url":null},{"skill":"九伐中原","metric":"谋略系数","value":40.0,"kind":"自带","type":"指挥","season":5,"summary":"回合末讨伐1至3次，每次对随机2敌打兵刃和谋略伤害各40%。我方每次伤敌，本回合讨伐系数+5%，上限9次。累计讨伐3次后按武智使敌方兵力最低者逃兵。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E4%B9%9D%E4%BC%90%E4%B8%AD%E5%8E%9F/","patch_url":null},{"skill":"十二奇策","metric":"谋略系数","value":220.0,"kind":"自带","type":"主动","season":5,"summary":"对随机2至3名敌军造成220%谋伤，并随机附加1种异常状态，持续2回合，优先选择目标尚未持有的状态。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8D%81%E4%BA%8C%E5%A5%87%E7%AD%96/","patch_url":"https://www.taptap.cn/moment/805535739432405483"},{"skill":"十面埋伏","metric":"全体兵刃系数","value":150.0,"kind":"可学","type":"主动","season":5,"summary":"全敌受150%兵刃伤害，附带75%概率断粮，断粮持续1回合。","rate_max":45.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8D%81%E9%9D%A2%E5%9F%8B%E4%BC%8F/","patch_url":null},{"skill":"僭号天子","metric":"全体兵刃系数","value":160.0,"kind":"自带","type":"指挥","season":6,"summary":"前4回合全军统率+80，每回合末加成减少15点。第4回合初，统率最高队友得玉玺，增伤15%，每次行动结束后按其统率对敌方全体打160%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%83%AD%E5%8F%B7%E5%A4%A9%E5%AD%90/","patch_url":null},{"skill":"巧策引锋","metric":"谋略系数","value":100.0,"kind":"自带","type":"被动","season":6,"summary":"自身普攻或发动追击战法后，40%概率对随机2敌打100%谋伤，并使其承伤+4%，最多叠4次至战斗结束。触发概率和易伤幅度看智力。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%B7%A7%E7%AD%96%E5%BC%95%E9%94%8B/","patch_url":null},{"skill":"智破千军","metric":"谋略系数","value":180.0,"kind":"可学","type":"追击","season":6,"summary":"普攻后随机打两敌，谋伤180%。各目标独立判定，本次伤害有35%概率（智力加成）再提高20%。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%99%BA%E7%A0%B4%E5%8D%83%E5%86%9B/","patch_url":null},{"skill":"兵动若神","metric":"满层全体兵刃系数","value":260.0,"kind":"自带","type":"指挥","season":7,"summary":"自身减伤12%。每回合首次受伤或自身统率每提高60点，得1道军令，每道令全军统率+25，上限10道。首次集齐10道时按统率差打全敌260%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%85%B5%E5%8A%A8%E8%8B%A5%E7%A5%9E/","patch_url":null},{"skill":"围师必阙","metric":"谋略系数","value":180.0,"kind":"自带","type":"主动","season":7,"summary":"从随机2名敌军各夺26统率（看智力），由朱儁和统率最高的队友平分，持续2回合。随后打180%谋伤，额外受统率差影响。","rate_max":70.0,"source_url":"https://www.sgmdtx.com/zf/%E5%9B%B4%E5%B8%88%E5%BF%85%E9%98%99/","patch_url":null},{"skill":"太平余响","metric":"谋略系数","value":140.0,"kind":"自带","type":"指挥","season":7,"summary":"我方成功发动主动战法后，张宁有80%概率对随机2敌打140%谋伤，每次触发后本回合概率−10%。若目标有妖术，按伤害的40%（看智力）治疗我方兵力最低者。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A4%AA%E5%B9%B3%E4%BD%99%E5%93%8D/","patch_url":null},{"skill":"断戈夺锋","metric":"兵刃系数","value":220.0,"kind":"可学","type":"主动","season":7,"summary":"随机两敌各受220%兵刃伤害，并有75%概率遭缴械，持续1回合。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E6%96%AD%E6%88%88%E5%A4%BA%E9%94%8B/","patch_url":null},{"skill":"谋而后动","metric":"全体谋略系数","value":40.0,"kind":"可学","type":"追击","season":7,"summary":"普攻后打全敌40%谋伤，每回合系数+12%。有50%概率（智力加成）重复一次本战法，重复施放不能再触发。","rate_max":75.0,"source_url":"https://www.sgmdtx.com/zf/%E8%B0%8B%E8%80%8C%E5%90%8E%E5%8A%A8/","patch_url":null},{"skill":"黄天惑心","metric":"全体谋略系数","value":140.0,"kind":"可学","type":"主动","season":7,"summary":"全敌受140%谋伤并中妖术2回合。原有妖术者另减输出16%，持续1回合。","rate_max":55.0,"source_url":"https://www.sgmdtx.com/zf/%E9%BB%84%E5%A4%A9%E6%83%91%E5%BF%83/","patch_url":null},{"skill":"惩前毖后","metric":"谋略系数","value":90.0,"kind":"可学","type":"指挥","season":8,"summary":"回合初随机打两敌，谋伤90%，受全队累计治疗量加成。回合末治疗己方前排，治疗率50%（智力加成）。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%83%A9%E5%89%8D%E6%AF%96%E5%90%8E/","patch_url":null},{"skill":"神略制变","metric":"谋略系数","value":160.0,"kind":"可学","type":"主动","season":8,"summary":"每次随机治疗两名己将，治疗率90%（智力加成）。累计发动4次后，每次另随机打两敌，谋伤160%。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E7%A5%9E%E7%95%A5%E5%88%B6%E5%8F%98/","patch_url":null},{"skill":"荼蘼心计","metric":"普攻后谋略系数","value":70.0,"kind":"自带","type":"指挥","season":8,"summary":"我方智力最高者普攻后追加70%谋伤，随心计层数变化，25%概率获心计，每层谋伤+3%，上限10层。每回合行动后多普攻1次，心计不足6层时该次不能追击。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%8D%BC%E8%98%BC%E5%BF%83%E8%AE%A1/","patch_url":null},{"skill":"虎步连环","metric":"兵刃系数","value":110.0,"kind":"可学","type":"追击","season":9,"summary":"普攻后随机打两敌，兵刃110%。两人各有60%概率中一种随机控制，持续1回合。","rate_max":50.0,"source_url":"https://www.sgmdtx.com/zf/%E8%99%8E%E6%AD%A5%E8%BF%9E%E7%8E%AF/","patch_url":null},{"skill":"誓死无退","metric":"兵刃系数","value":100.0,"kind":"自带","type":"指挥","season":9,"summary":"全军每累计承受5000兵力伤害，我方盾兵有50%概率（看统率）获得4%增伤与4%减伤，最多叠5次，并按目标统率对随机2名敌军打100%兵刃伤害。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E8%AA%93%E6%AD%BB%E6%97%A0%E9%80%80/","patch_url":null},{"skill":"子午奇谋","metric":"畏惧后兵刃系数","value":60.0,"kind":"自带","type":"指挥","season":10,"summary":"我方施加畏惧时，魏延追打60%兵刃伤害，30%概率附流血2回合。每次流血伤害叠1层狂骨，每层倒戈+3%，最多15层。首次达9、15层时结算双方全部流血，保留状态。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%AD%90%E5%8D%88%E5%A5%87%E8%B0%8B/","patch_url":null},{"skill":"机变无穷","metric":"单体谋略系数","value":60.0,"kind":"可学","type":"被动","season":10,"summary":"自带战法打出伤害后，60%概率（智力加成）使自身谋伤+10%，当回合可叠，并随机打单敌60%谋伤。每回合限4次。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%9C%BA%E5%8F%98%E6%97%A0%E7%A9%B7/","patch_url":null},{"skill":"南疆烈刃","metric":"全体兵刃系数","value":90.0,"kind":"自带","type":"被动","season":11,"summary":"行动时夺敌2人各20武力和统率至回合末，再按兵力差打全敌90%兵刃伤害。兵刃攻击属性被降低者时，40%概率会心并按伤害的25%治疗我方兵力最低者。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8D%97%E7%96%86%E7%83%88%E5%88%83/","patch_url":null},{"skill":"及锋而试","metric":"兵刃系数","value":160.0,"kind":"可学","type":"主动","season":11,"summary":"自身兵刃伤害+20%持续2回合，随后随机打两敌，兵刃160%。目标存在属性降低时，该击系数另加30%。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E5%8F%8A%E9%94%8B%E8%80%8C%E8%AF%95/","patch_url":null},{"skill":"雄护南疆","metric":"兵刃系数","value":90.0,"kind":"自带","type":"指挥","season":11,"summary":"全军兵刃减伤8%，夷族效果再提升50%。敌人被自带战法降低属性后，35%概率由我方武力最高者打其90%兵刃伤害，夷族另看双方兵力差。减伤及概率受统率影响。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E9%9B%84%E6%8A%A4%E5%8D%97%E7%96%86/","patch_url":null},{"skill":"恩威并行","metric":"谋略系数","value":50.0,"kind":"可学","type":"指挥","season":13,"summary":"前3回合自带战法治疗使受疗者减伤3%（智力、统率加成），上限6层，整场有效，攻心、倒戈除外。第4回合起行动时随机打两敌，谋伤50%，随全队累计治疗量增强。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%81%A9%E5%A8%81%E5%B9%B6%E8%A1%8C/","patch_url":null},{"skill":"未雨绸缪","metric":"谋略系数","value":140.0,"kind":"可学","type":"主动","season":13,"summary":"自身抵御+1层，奇谋率与奇谋伤害各+8%（智力加成）持续2回合，每种功能性增益再加2%，最多8次。随后随机打两敌，谋伤140%。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E6%9C%AA%E9%9B%A8%E7%BB%B8%E7%BC%AA/","patch_url":null},{"skill":"诛凶殄逆","metric":"兵刃系数","value":150.0,"kind":"自带","type":"主动","season":13,"summary":"给敌方统率最低2人加凶逆，每层易伤3%，最多5层，再打150%兵刃伤害。满层另致逃兵，按武力和目标损兵计算，最多1000。发动后50%概率再放1次（看武力）。","rate_max":65.0,"source_url":"https://www.sgmdtx.com/zf/%E8%AF%9B%E5%87%B6%E6%AE%84%E9%80%86/","patch_url":null},{"skill":"驱兽御象","metric":"谋略系数","value":80.0,"kind":"自带","type":"指挥","season":13,"summary":"尝试发动主动战法时，50%概率令敌方随机1至2人最高属性−6%，夺取8%减伤并打80%谋伤。属性效果回合内可叠，每回合限2次。概率及降幅看最高属性。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E9%A9%B1%E5%85%BD%E5%BE%A1%E8%B1%A1/","patch_url":null},{"skill":"恃勇克敌","metric":"兵刃系数","value":250.0,"kind":"自带","type":"追击","season":14,"summary":"普攻后打敌方武力最高者250%兵刃伤害，并使其输出降低20%（看武力）1回合。另有50%概率打兵力最低者250%兵刃伤害并断粮1回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E6%81%83%E5%8B%87%E5%85%8B%E6%95%8C/","patch_url":null},{"skill":"恃勇克敌","metric":"低兵目标兵刃系数","value":250.0,"kind":"自带","type":"追击","season":14,"summary":"普攻后打敌方武力最高者250%兵刃伤害，并使其输出降低20%（看武力）1回合。另有50%概率打兵力最低者250%兵刃伤害并断粮1回合。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E6%81%83%E5%8B%87%E5%85%8B%E6%95%8C/","patch_url":null},{"skill":"焰燎江天","metric":"谋略系数","value":52.0,"kind":"自带","type":"指挥","season":15,"summary":"智力最高友军有50%概率代伤并减伤40%。其自带战法造成谋伤前，25%概率给敌2至3人迟滞2回合，打迟滞者52%谋伤，每层+7%，无视40%减伤，每回合限2次。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E7%84%B0%E7%87%8E%E6%B1%9F%E5%A4%A9/","patch_url":null},{"skill":"怀锋献策","metric":"兵刃系数","value":50.0,"kind":"自带","type":"指挥","season":17,"summary":"开局优先后排1人获钟会12%武智，受自带战法伤害−10%。兵刃前获文韬，谋伤前转武略。第2回合起行动时打单体2次，兵谋各50%，各60%锁定武、智最低者，清空武略。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%80%80%E9%94%8B%E7%8C%AE%E7%AD%96/","patch_url":null},{"skill":"怀锋献策","metric":"谋略系数","value":50.0,"kind":"自带","type":"指挥","season":17,"summary":"开局优先后排1人获钟会12%武智，受自带战法伤害−10%。兵刃前获文韬，谋伤前转武略。第2回合起行动时打单体2次，兵谋各50%，各60%锁定武、智最低者，清空武略。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%80%80%E9%94%8B%E7%8C%AE%E7%AD%96/","patch_url":null},{"skill":"无当飞军","metric":"回合末兵刃系数","value":100.0,"kind":"自带","type":"指挥","season":17,"summary":"前3回合我方弓兵增伤14%且无视克制，伤敌后35%概率加伏矢，本回合每层易伤4%，最多3层。回合末王平打带伏矢者100%兵刃伤害，每层再加25%。受统率影响。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%97%A0%E5%BD%93%E9%A3%9E%E5%86%9B/","patch_url":null},{"skill":"太平授道","metric":"全体谋略系数","value":100.0,"kind":"自带","type":"指挥","season":18,"summary":"开局友军按最高属性领战法，武力得斩将夺旗、智力得黄天惑心、统率得固若金汤、先攻得兵贵神速。每回合首次提升属性时，50%概率（看智力）按该属性打全敌100%谋伤。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E5%A4%AA%E5%B9%B3%E6%8E%88%E9%81%93/","patch_url":null},{"skill":"横江破阵","metric":"兵刃系数","value":100.0,"kind":"自带","type":"指挥","season":18,"summary":"每回合初给敌方兵力最低者破绽，受击率固定85%。其每受一次主动或追击战法伤害，易伤+5%（看智力，最多5层），蒋钦再打100%兵刃伤害。回合末失效。","rate_max":100.0,"source_url":"https://www.sgmdtx.com/zf/%E6%A8%AA%E6%B1%9F%E7%A0%B4%E9%98%B5/","patch_url":null},{"skill":"筹策夺锋","metric":"谋略系数","value":300.0,"kind":"可学","type":"主动","season":18,"summary":"准备1回合后自身智力+8%可叠，夺取随机两敌6%的增伤效果（智力加成，至多2层），均持续2回合。随后对两目标打300%谋伤。","rate_max":60.0,"source_url":"https://www.sgmdtx.com/zf/%E7%AD%B9%E7%AD%96%E5%A4%BA%E9%94%8B/","patch_url":null},{"skill":"雁门逐猎","metric":"兵刃系数","value":200.0,"kind":"自带","type":"追击","season":19,"summary":"普攻后给敌方全体叠1层逐猎，持续2回合，50%概率再施加1次（看武力）。目标受普攻后遭200%兵刃伤害，每层系数+30%，每回合限2次。","rate_max":75.0,"source_url":"https://www.sgmdtx.com/zf/%E9%9B%81%E9%97%A8%E9%80%90%E7%8C%8E/","patch_url":null}];
+const fmt=(n,d=2)=>n.toLocaleString('zh-CN',{maximumFractionDigits:d});
+const factor=n=>fmt(n,6);
+const samples=[];
+let magic=false, selected='normal', current=null, attacks=['300','300'];
+const basis=r=>r.metric.endsWith('谋略系数');
+function options(key){
+  const select=el('pick');
+  const filter=key.trim();
+  select.replaceChildren();
+  const matches=rows.map((r,i)=>[r,i]).filter(([r])=>!filter||r.skill.includes(filter)||r.metric.includes(filter));
+  if(!filter)select.add(new Option('普通攻击 · 兵刃 100%','normal'));
+  for (const [r,i] of matches)select.add(new Option(r.skill+' · '+r.metric.slice(0,-2)+' '+r.value+'%',String(i)));
+  select.add(new Option(filter&&!matches.length?'未找到，可手填系数':'手动填写','custom'));
+  if(!filter&&[...select.options].some(o=>o.value===selected))select.value=selected;
+  choose(select.value);
+}
+function mode(m){
+  if(m!==magic){
+    attacks[magic?1:0]=el('attack').value;
+    el('attack').value=attacks[m?1:0];
+  }
+  magic=m;
+  el('phy').setAttribute('aria-pressed',String(!m));
+  el('mag').setAttribute('aria-pressed',String(m));
+  el('defIntLabel').hidden=!m;
+  el('intel').required=m;
+  el('attrName').textContent=m?'攻方智力':'攻方武力';
+  el('hitText').textContent=m?'本次触发奇谋':'本次触发会心';
+}
+function describe(){
+  const h=el('hint'),r=rows[selected];
+  if(r){
+    h.textContent='S'+r.season+' · '+r.kind+' / '+r.type+'　'+r.summary+' 只带入选中段的 '+r.value+'% 系数。';
+    for(const [url,title] of [[r.source_url,'图鉴'],[r.patch_url,'调整公告']]){
+      if(!url)continue;
+      const a=document.createElement('a');
+      a.textContent=title+' ↗';a.href=url;a.target='_blank';a.rel='noreferrer';h.append(a);
+    }
+  }else h.textContent=selected==='normal'?'普攻按 100% 兵刃试算。录入武将当时的实际属性，别把伤害系数和发动概率混用。':'手动模式。选择伤害类型，并填写战法本次对单个目标造成的伤害系数。';
+}
+function choose(id){
+  selected=id;
+  if(id!=='custom'){
+    const r=rows[id];mode(r?basis(r):false);
+    el('rate').value=r?r.value:100;
+  }
+  describe();update();
+}
+function custom(){
+  selected='custom';el('pick').value=selected;describe();
+}
+function plot(d,n){
+  const bars=el('bars');bars.replaceChildren();
+  const points=[...new Set([10000,8000,6000,4000,n])].sort((a,b)=>b-a);
+  for(const t of points){
+    const row=document.createElement('div');row.className='bar'+(n===t?' active':'');
+    const text=document.createElement('span');text.textContent=fmt(t);
+    const track=document.createElement('div');track.className='track';
+    const fill=document.createElement('div');fill.className='fill';
+    const k=.5+t/20000;fill.style.width=(d>0?100*k:0)+'%';track.append(fill);
+    const val=document.createElement('strong');val.textContent=fmt(d*k);
+    row.append(text,track,val);bars.append(row);
+  }
+}
+function update(){
+  current=null;
+  el('save').disabled=true;
+  const n=el('soldiers').valueAsNumber, k=.5+n/20000;
+  el('troopLabel').textContent=fmt(n)+' / 10,000';
+  el('fact').textContent='兵力系数 × '+factor(k);
+  const ids=['attack','def','rate','up','down','extra'];
+  if(magic)ids.push('intel');
+  const [a,t,rate,up,down,extra,i]=ids.map(id=>el(id).valueAsNumber);
+  const attr=a-(magic?(t+i)/2:t);
+  const base=360+attr;
+  const hit=el('hit').checked?1.5:1;
+  const factors=[rate/100,1+up/100,1-down/100,1+extra/100,hit];
+  const multiplier=factors.reduce((x,y)=>x*y,1);
+  const full=base*multiplier;
+  const dmg=full*k;
+  const real=el('actual').valueAsNumber;
+  let invalid='';
+  if(ids.some(id=>!el(id).validity.valid)||!Number.isFinite(full)||!Number.isFinite(base))invalid='请检查属性与百分数，必填项需为有效数字，倍率不能为负。';
+  else if(base<=0)invalid='基础值不大于零，缺少游戏保底规则，暂停估算。';
+  else if(rate<=0)invalid='本段伤害系数需要大于零。';
+  el('graph').hidden=!!invalid;
+  if(invalid){
+    el('answer').textContent='—';el('formtext').textContent=invalid;
+    el('calc').textContent='';el('compare').textContent='请先补全试算条件。';return;
+  }
+  el('answer').textContent='≈ '+fmt(dmg);
+  el('formtext').textContent=(magic?'谋略':'兵刃')+'基础值　360 + '+fmt(a)+' − '+(magic?'('+fmt(t)+' + '+fmt(i)+') ÷ 2':fmt(t))+' = '+fmt(base);
+  el('calc').textContent=[base,...factors,k].map(factor).join(' × ');
+  plot(full,n);
+  let result='偏差按试算值减去实测值计算。优先选取单次、无额外效果的记录。';
+  if(!el('actual').validity.valid)result='请输入大于或等于 0 的实测值。';
+  else if(Number.isFinite(real)){
+    const raw=dmg-real, diff=Math.abs(raw)<1e-8?0:raw;
+    const pct=real>0?100*diff/real:null;
+    result=(diff===0?'试算与实测相同。':'试算比实测'+(diff>0?'高 ':'低 ')+fmt(Math.abs(diff))+(pct===null?'。':'（'+fmt(Math.abs(pct))+'%）。'));
+    if(multiplier>0&&real>0)result+=' 若其他系数都准确，这一击反推的基础常数约为 '+fmt(real/(multiplier*k)-attr)+'。';
+    const r=rows[selected];
+    current=[r?r.skill:(selected==='normal'?'普攻':'手动'),r?r.metric:'',magic?'谋略':'兵刃',a,t,magic?i:'',rate,up,down,extra,hit,n,+k.toFixed(6),+dmg.toFixed(6),real,+diff.toFixed(6),pct===null?'':+pct.toFixed(6)];
+    el('save').disabled=false;
+  }
+  el('compare').textContent=result;
+}
+el('save').onclick=()=>{
+  if(!current)return;
+  samples.push(current);el('actual').value='';update();
+  el('compare').textContent='已在页面中记录第 '+samples.length+' 次试算。可继续录入下一次实测。';
+  el('csv').disabled=false;el('csv').textContent='导出 CSV（'+samples.length+'）';
+};
+el('csv').onclick=()=>{
+  const header=['来源','伤害段','类型','攻方武力或智力','守方统率','守方智力','战法系数%','攻方净增伤%','守方净减伤%','额外增伤%','会心或奇谋倍率','当前兵力(上限10000)','兵力系数','试算单击','战报单击','试算减实测','偏差占实测%'];
+  const contents=[header,...samples].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\ufeff',contents],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='三谋单击对照.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+el('query').oninput=()=>options(el('query').value);
+el('pick').onchange=()=>choose(el('pick').value);
+for(const id of ['attack','def','intel','rate','up','down','extra','hit','soldiers','actual']){
+  el(id).oninput=()=>{if(id==='rate')custom();update()};
+}
+for(const id of ['phy','mag'])el(id).onclick=()=>{
+  const m=id==='mag';if(m!==magic){mode(m);custom();update()}
+};
+for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>{el('soldiers').value=b.dataset.n;update()};
+el('reset').onclick=()=>{
+  for(const x of document.querySelectorAll('input')){if(x.type==='checkbox')x.checked=false;else x.value=x.defaultValue}
+  magic=false;attacks=['300','300'];selected='normal';options('');
+};
+options('');
+</script>
+</body>
+</html>

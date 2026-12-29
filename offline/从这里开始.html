@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:;base-uri 'none'">
+<title>三谋演武场 · 离线工具</title>
+<style>
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{background:#f2efe6;color:#193b36;font:16px/1.65 'Microsoft YaHei UI','PingFang SC',sans-serif}main{width:min(1050px,92%);margin:clamp(18px,6vh,76px) auto 30px}
+.top{display:flex;align-items:center;gap:13px;margin:0 0 17px;font-size:14px;letter-spacing:.09em;font-weight:600}.seal{display:grid;place-items:center;width:33px;height:33px;background:#973f2b;border-radius:4px;color:#fff9e8;font:700 23px SimSun,serif;box-shadow:inset 0 0 0 2px #973f2b,inset 0 0 0 3px #ecd1b5}.line{flex:1;height:1px;background:#ccc5b2}.small{font-size:13px;color:#62746e;letter-spacing:0;font-weight:400}
+header{isolation:isolate;position:relative;overflow:hidden;border-radius:13px;padding:clamp(24px,4.8vw,52px);background:linear-gradient(116deg,#113831 8%,#22554e 65%,#517269);color:#fff8e6}
+header:before{content:'';position:absolute;z-index:-1;width:clamp(99px,16vw,158px);aspect-ratio:1;top:19%;right:20%;border-radius:50%;background:#f9d48b45}header svg{z-index:-1;position:absolute;bottom:0;right:0;width:119%;height:90%}
+header:after{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#103a34 2%,#123e38c4 32%,transparent 74%);content:''}
+h1,h2{font-family:'Songti SC',STSong,SimSun,serif}h1{font-size:clamp(34px,5vw,55px);letter-spacing:.09em;line-height:1.2}header p{text-wrap:balance;font-size:15px;color:#ede4cc;margin:14px 0 26px;max-width:405px}
+nav{display:flex;gap:12px;flex-wrap:wrap}a{color:inherit;text-decoration:none}nav a{padding:10px 20px;border:1px solid #c8d2ba;border-radius:6px;background:#153e39;font-weight:bold}nav a:first-child{background:#f2d597;color:#162f2d;border-color:#f2d597}nav a:hover{filter:brightness(112%)}a:focus-visible{outline:3px solid #cd8643;outline-offset:4px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:18px 0 24px}section a{background:#fffdf7;border:1px solid #dad6c7;padding:23px 25px 26px;border-radius:10px;transition:border-color .15s}section a:hover{border-color:#367769}section a:hover h2{color:#a1492f}h2{display:flex;align-items:center;justify-content:space-between;font-size:23px;margin-bottom:8px}h2 span{font-family:system-ui;font-weight:400;font-size:20px;color:#9a6937}section p{text-wrap:balance;color:#52645e;font-size:14px}
+footer{border-top:1px solid #d5cebd;padding:16px 2px;color:#596c65;font-size:13px}footer strong{color:#8f472d;margin-right:10px}
+@media(max-width:710px){section{grid-template-columns:1fr;gap:10px;margin:12px 0 18px}section a{padding:14px 18px}h2{font-size:21px;margin:0 0 4px}header svg{width:160%;height:74%}nav a{padding:9px 14px;font-size:15px}header p{font-size:14px;margin:12px 0 20px}.top{font-size:13px;gap:9px}.small{font-size:12px}header:after{background:linear-gradient(90deg,#113933eb,transparent)}}
+</style></head><body><svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="land" preserveAspectRatio="none" viewBox="0 0 600 100">
+
+<path d="M0 85L62 62 105 79 194 49 235 65 290 30 331 55 354 44 382 62 410 48 437 64 495 31 556 52 600 23V100H0Z" fill="#fff9db" opacity=".11"/>
+<path d="M0 90L75 73 100 77 172 55 210 66 242 47 264 64 312 51 351 67 380 54 415 72 434 69 464 49 533 71 570 56 600 61V100H0Z" fill="#132928" opacity=".29"/>
+<path d="M0 98L100 84 148 93 205 77 300 83 353 75 402 82 492 60 504 66 540 63 600 44V100H0Z" fill="#111e23" opacity=".34"/>
+<g fill="#102120" opacity=".49"><path d="M326 80V52L351 58 327 65V80M384 86V41L420 48 385 58V86M463 73V37L486 43 465 49V74M494 68V30L526 38 495 45V70M552 66V16L591 22 553 34V71"/>
+<path d="M291 99V82l8-4 4-10 5 11 10 2 2 6 5-7 5 1 4-13 3 9 15 8 6-6 5 3 8-12 6 7 29 8 11-10 14 2 6-15 5 13 10-2 7-14 7 12 7 4 6-12 6 6 15 1 6-11 4 6 16 4 10-17 6 13 9-4 8-12 9 7 16-4 6-15 3 6 11 3 6-13 12 8 6 58Z"/></g>
+<g fill="none" stroke="#ffebbc" stroke-width=".8" opacity=".45"><path d="M295 37q7-3 11 2 3-8 10-7M334 32q5-2 9 2 4-5 9-5M353 43q4-1 7 2 2-4 6-4M448 31q6-2 9 2 4-6 10-5"/></g>
+</symbol></defs></svg>
+<main><div class="top"><span class="seal">谋</span>离线配将工具<span class="line"></span><span class="small">116 名武将 · 251 个战法</span></div>
+<header><svg aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none"><use href="#land" width="600" height="100"/></svg>
+<h1>三谋演武场</h1><p>亲自布阵，逐击查看战报。也可以指定对手，用已有的武将和战法搜索胜率较高的阵容。</p>
+<nav aria-label="对战方式"><a href="三谋演武场.html">手动布阵</a><a href="三谋演武场.html#auto">自动配将</a></nav></header>
+<section aria-label="配套工具">
+<a href="三谋配将查询.html"><h2>配将图鉴<span>→</span></h2><p>对比武将属性、缘分和自带战法的满级数值。</p></a>
+<a href="三谋伤害试算.html"><h2>伤害试算<span>→</span></h2><p>输入兵力、属性和倍率，比较单次伤害预估值与实测值。</p></a>
+<a href="桃园对魏武_模拟战报.html"><h2>示例战报<span>→</span></h2><p>回看桃园结义对阵魏武强袭的七个回合，了解每次扣兵的原因。</p></a>
+</section><footer><strong>使用提示</strong>以上功能均可离线使用，查阅外部出处需联网。伤害和胜率来自模拟模型，尚未用真实逐击战报校准。</footer>
+</main></body></html>
